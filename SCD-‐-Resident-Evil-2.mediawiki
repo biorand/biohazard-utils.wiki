@@ -139,3 +139,61 @@ proc shake_head
 }
 ```
 A new event (id 9) is created that repeated moves the player's head forever. But after 300 frames (10 seconds), the event is terminated using `evt_kill`.
+
+### 0x83: heal()
+Heals the player to full health.
+
+**Example:**
+```c
+heal();
+message_on(0, ID_MSG_0, 0, 255, 255); // Your wounds have been treated.
+evt_next();
+```
+
+### 0x86: poison_ck()
+Returns true if the player is poisoned, otherwise false.
+
+**Example:**
+```c
+if (poison_ck()) {
+    message_on(0, ID_MSG_0, 0, 255, 255); // I have treated your poisoned wounds.
+    evt_next();
+    poison_clr();
+} else {
+    message_on(0, ID_MSG_1, 0, 255, 255); // If you are ever poisoned, I can help you.
+    evt_next();
+}
+```
+
+### 0x87: poison_clr()
+Clears the poison status if the player is poisoned.
+
+**Example:**
+```c
+message_on(0, ID_MSG_3, 0, 255, 255); // Blue herbs are growing here, will you use one?
+evt_next();
+if (ck(FG_MESSAGE, F_QUESTION, 0)) {
+    poison_clr();
+}
+```
+
+### 0x88: sce_item_ck_lost(u8 item, u8 count)
+Removes an item from the player's inventory and returns true, or false if the player did not have the specified item.
+
+`item` - The item to remove, e.g. ITEM_INKRIBBON.
+`count` - The amount to remove, e.g. 1.
+
+If the player has the specified item, but less that the specified count, the function still returns true and the item is fully lost.
+
+**Example:**
+```c
+sce_item_ck_lost(ITEM_INKRIBBON, 2);
+if (sce_item_ck_lost(ITEM_BLUECARD, 1)) {
+    message_on(0, ID_MSG_0, 0, 255, 255); // You used the key card
+    evt_next();
+} else {
+    // Player did not have blue key card
+    message_on(0, ID_MSG_0, 0, 255, 255); // A key card is required.
+    evt_next();
+}
+```
