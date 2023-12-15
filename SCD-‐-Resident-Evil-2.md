@@ -71,7 +71,8 @@ Not certain yet how this instruction works. It possibly is used to run another e
 ### 0x04: evt_exec(u8 evt_id, u8[] instruction)
 Begins a new event and executes the following instruction. The instruction is always typically a `gosub` which makes `evt_exec` a four byte instruction. `evt_exec` is used to have multiple subroutines running simultaneously which is useful for cutscenes where multiple things are happening.
 
-`evt_id` is used to specify the event slot that will be used for the new event. Usually 255 is specified which means that the event will automatically be given a spare event slot. If however you need to terminate the event prematurely, you can give the event an ID that you later pass to `evt_kill`.
+* `evt_id` - used to specify the event slot that will be used for the new event. Usually 255 is specified which means that the event will automatically be given a spare event slot. If however you need to terminate the event prematurely, you can give the event an ID that you later pass to `evt_kill`.
+* `instruction` - the instruction to execute in a new event. Usually `gosub`.
 
 **Example:**
 ```asm
@@ -180,8 +181,8 @@ if (ck(FG_MESSAGE, F_QUESTION, 0)) {
 ### 0x88: sce_item_ck_lost(u8 item, u8 count)
 Removes an item from the player's inventory and returns true, or false if the player did not have the specified item.
 
-`item` - The item to remove, e.g. ITEM_INKRIBBON.
-`count` - The amount to remove, e.g. 1.
+* `item` - The item to remove, e.g. ITEM_INKRIBBON.
+* `count` - The amount to remove, e.g. 1.
 
 If the player has the specified item, but less that the specified count, the function still returns true and the item is fully lost.
 
