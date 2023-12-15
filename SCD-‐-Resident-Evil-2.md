@@ -1,0 +1,44 @@
+# SCD - Resident Evil 2
+
+
+## Instructions
+
+### 0x00: nop
+A single byte instruction that does nothing. Useful for alignment, and removing instructions without alterating the address of others.
+
+**Example:**
+```asm
+1C94:   evt_next
+1C95:   nop
+1C96:   set               FG_ROOM, 0, 0
+```
+Here a nop instruction is used to align the set instruction to an even address, due to `evt_next` only being one byte long. When writing a .bio file, nop instructions are not required as the compiler will insert them automatically when required.
+
+### 0x01: evt_end(u8 padding)
+Returns from the currently executing subroutine.
+
+**Example:**
+```c
+proc init
+{
+    door_aot_se(ID_AOT_0, SCE_DOOR, SAT_PL | SAT_MANUAL | SAT_FRONT, 0, 0, -23889, -26379, 1800, 2200, -26505, 0, -24896, 0, 0, 9, 6, 0, 0, 0, 0, 0, UNLOCKED, 0);
+    if (ck(FG_STATUS, F_BONUS, 1))
+    {
+        sce_em_set(0, ID_EM_0, ENEMY_ZOMBIE_RANDOM, 6, AI_DEFAULT, 0, SBK_6, 0, 74, -24336, 0, -25994, 2859, 0, 0);
+        sce_em_set(0, ID_EM_1, ENEMY_ZOMBIE_RANDOM, 0, AI_DEFAULT, 0, SBK_43, 0, 123, -23892, 0, -22831, 3125, 0, 0);
+        evt_end(0);
+    }
+    sce_em_set(0, ID_EM_0, ENEMY_LICKER_RED, 1, AI_01, 0, SBK_14, 0, 76, -27000, -3000, -12400, 1024, 0, 0);
+    sce_em_set(0, ID_EM_1, ENEMY_LICKER_RED, 0, AI_DEFAULT, 0, SBK_14, 0, 77, -22712, 0, -6235, 1800, 0, 0);
+}
+```
+In this example, `evt_end` is used to terminate the initialization event after setting up the doors and enemies for 4th survivor. Avoids needing an else block for the remainder of the procedure.
+
+If not writing in a .bio file, you must also end each subroutine with an `evt_end` instruction:
+```asm
+.proc init
+1FDE:   door_aot_se             ID_AOT_0, SCE_DOOR, SAT_PL | SAT_MANUAL | SAT_FRONT, 0, 0, -19547, -23166, 1600, 2300, -25979, -14400, -21180, 3920, 0, 23, 3, 8, 13, 1, 0, 0, UNLOCKED, 0
+1FFE:   door_aot_se             ID_AOT_1, SCE_DOOR, SAT_AUTO, 0, 0, 0, 0, 0, 0, 1425, 0, -21914, 3072, 1, 25, 1, 0, 51, 8, 0, 0, UNLOCKED, 0
+201E:   evt_end                 0
+```
+```
