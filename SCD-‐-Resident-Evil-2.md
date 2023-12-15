@@ -63,3 +63,50 @@ repeat (20)
 }
 ```
 In this example, an object is given a speed to move at and is moved at that speed for 20 frames.
+
+### 0x03: evt_chain
+
+### 0x04: evt_exec(u8 evt_id, u8[] instruction)
+Begins a new event and executes the following instruction. The instruction is always typically a `gosub` which makes `evt_exec` a four byte instruction. `evt_exec` is used to have multiple subroutines running simultaneously which is useful for cutscenes where multiple things are happening.
+
+**Example:**
+```asm
+.proc main
+    evt_exec                255, I_GOSUB, leon
+    evt_exec                255, I_GOSUB, claire
+    evt_end                 0
+
+.proc leon
+    sleep                   10, 10
+    work_set                WK_PLAYER, 0
+    plc_neck                2, 0, -512, 0, 67, 67
+    evt_end                 0
+
+.proc claire
+    sleep                   10, 30
+    work_set                WK_ENEMY, ID_EM_0
+    plc_neck                0, 0, 512, 0, 55, 55
+    evt_end                 0
+```
+Here we kick off two new events that will run independently.  One for controlling the player model, and another to control the NPC.
+
+In a .bio file, you can use the `fork` statement:
+```c
+proc main
+{
+    fork leon;
+    fork {
+        sleep(10, 30);
+        work_set(WK_ENEMY, ID_EM_0);
+        plc_neck(0, 0, 512, 0, 55, 55);
+    }
+}
+
+proc leon
+{
+    sleep(10, 10);
+    work_set(WK_PLAYER, 0);
+    plc_neck(2, 0, -512, 0, 67, 67);
+}
+```
+You can pass a procedure name to fork, or an inline anonymous procedure block as shown above.
