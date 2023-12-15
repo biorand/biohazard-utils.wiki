@@ -41,4 +41,25 @@ If not writing in a .bio file, you must also end each subroutine with an `evt_en
 1FFE:   door_aot_se             ID_AOT_1, SCE_DOOR, SAT_AUTO, 0, 0, 0, 0, 0, 0, 1425, 0, -21914, 3072, 1, 25, 1, 0, 51, 8, 0, 0, UNLOCKED, 0
 201E:   evt_end                 0
 ```
+
+### 0x02: evt_next
+Suspends the current event until the next frame. This can be used instead of `sleep(10, 1)` to let the game advance one frame before continuing the subroutine. It is used occasionally for timing, but is used more often to create a loop that waits for a condition to be met without freezing the game.
+
+Examples:
 ```
+while (ck(FG_ROOM, 0, 0))
+{
+    evt_next();
+}
+Here, `evt_next` is used to let the game advance one frame before checking the condition again. Without it, the game would freeze as the loop would never end, and the game would never get the chance to run any other code.
+
+```
+work_set(WK_OBJECT, ID_OBJ_0);
+speed_set(0, -150);
+repeat (20)
+{
+    add_speed();
+    evt_next();
+}
+```
+In this example, an object is given a speed to move at and is moved at that speed for 20 frames.
