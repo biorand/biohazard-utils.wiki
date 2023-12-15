@@ -119,6 +119,24 @@ You can pass a procedure name to fork, or an inline anonymous procedure block as
 ### 0x05: evt_kill(u8 evt_id)
 Used to terminate a running event created using `evt_exec`.
 
+### 0x60: kage_set(3, u8 em_id, u8 red, u8 green, u8 blue, s16 x_size, s16 z_size, s16 x_offset, s16 z_offset)
+Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dying/dead Annette in ROOM6141.RDT).
+
+* `em_id` - The id of enemy/npc. Game will crash if em slot is empty.
+* `red` - Red component, 0 for 100%, 255 for 0%.
+* `green` - Green component, 0 for 100%, 255 for 0%.
+* `blue` - Blue component, 0 for 100%, 255 for 0%.
+* `x_size` - Diameter of shadow in X axis.
+* `z_size` - Diameter of shadow in Z axis.
+* `x_offset` - Offset of shadow in X axis from centre of enemy.
+* `z_offset` - Offset of shadow in Z axis from centre of enemy.
+
+**Example:**
+```c
+kage_set(3, ID_EM_0, 16, 191, 191, 1500, 1500, 0, 0);
+```
+Add a 1500x1500 red-ish shadow under the centre of Annette (ID_EM_0).
+
 **Example:**
 ```c
 proc main
