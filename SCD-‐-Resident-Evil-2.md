@@ -119,6 +119,27 @@ You can pass a procedure name to fork, or an inline anonymous procedure block as
 ### 0x05: evt_kill(u8 evt_id)
 Used to terminate a running event created using `evt_exec`.
 
+### 0x3F: plc_motion(u8 group, u8 animation, u8 flags)
+
+* `group` - The animation group.
+  * 0 - Relevant EDD embedded in the RDT.
+  * 1 - First EDD in PLD/EMD file.
+  * 2 - Second EDD in PLD/EMD file.
+* `mode` - Flags that control how the animation is played.
+  * 0x01 - Seems to apply some movement once
+  * 0x02 - Seems to apply some movement once
+  * 0x04 - Loop
+  * 0x08 - x2 speed
+  * 0x10 - x0.5 speed
+  * 0x80 - Reversed
+
+**Example:**
+```c
+work_set(WK_PLAYER, 0);
+plc_motion(1, 6, MOTION_ONCE);
+```
+Causes the player model to play the crouching animation once (animation 6 from the first EDD of the PLD file).
+
 ### 0x60: kage_set(3, u8 em_id, u8 red, u8 green, u8 blue, s16 x_size, s16 z_size, s16 x_offset, s16 z_offset)
 Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dying/dead Annette in ROOM6141.RDT).
 
