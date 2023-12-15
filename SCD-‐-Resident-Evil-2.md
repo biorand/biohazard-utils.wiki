@@ -46,14 +46,15 @@ If not writing in a .bio file, you must also end each subroutine with an `evt_en
 Suspends the current event until the next frame. This can be used instead of `sleep(10, 1)` to let the game advance one frame before continuing the subroutine. It is used occasionally for timing, but is used more often to create a loop that waits for a condition to be met without freezing the game.
 
 Examples:
-```
+```c
 while (ck(FG_ROOM, 0, 0))
 {
     evt_next();
 }
+```
 Here, `evt_next` is used to let the game advance one frame before checking the condition again. Without it, the game would freeze as the loop would never end, and the game would never get the chance to run any other code.
 
-```
+```c
 work_set(WK_OBJECT, ID_OBJ_0);
 speed_set(0, -150);
 repeat (20)
@@ -65,9 +66,12 @@ repeat (20)
 In this example, an object is given a speed to move at and is moved at that speed for 20 frames.
 
 ### 0x03: evt_chain
+Not certain yet how this instruction works. It possibly is used to run another event when the current one ends.
 
 ### 0x04: evt_exec(u8 evt_id, u8[] instruction)
 Begins a new event and executes the following instruction. The instruction is always typically a `gosub` which makes `evt_exec` a four byte instruction. `evt_exec` is used to have multiple subroutines running simultaneously which is useful for cutscenes where multiple things are happening.
+
+`evt_id` is used to specify the event slot that will be used for the new event. Usually 255 is specified which means that the event will automatically be given a spare event slot. If however you need to terminate the event prematurely, you can give the event an ID that you later pass to `evt_kill`.
 
 **Example:**
 ```asm
@@ -110,3 +114,28 @@ proc leon
 }
 ```
 You can pass a procedure name to fork, or an inline anonymous procedure block as shown above.
+
+### 0x05: evt_kill(u8 evt_id)
+Used to terminate a running event created using `evt_exec`.
+
+**Example:**
+```c
+proc main
+{
+    evt_exec(9, I_GOSUB, shake_head);
+    sleep(10, 300);
+    evt_kill(9);
+}
+
+proc shake_head
+{
+    repeat {
+        work_set(WK_PLAYER, 0);
+        plc_neck(2, 0, -512, 0, 67, 67);
+        sleep(10, 60);
+        plc_neck(2, 0, 512, 0, 67, 67);
+        sleep(10, 60);
+    }
+}
+```
+A new event (id 9) is created that repeated moves the player's head forever. But after 300 frames (10 seconds), the event is terminated using `evt_kill`.
