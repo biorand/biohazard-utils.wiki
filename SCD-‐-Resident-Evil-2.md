@@ -167,9 +167,12 @@ Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dyi
 
 **Example:**
 ```c
+evt_next();
 kage_set(3, ID_EM_0, 16, 191, 191, 1500, 1500, 0, 0);
 ```
 Add a 1500x1500 red-ish shadow under the centre of Annette (ID_EM_0).
+
+**Note:** `kage_set` must not be called on the first frame, doing this will result in a crash. Ensure you have a `evt_next` or `sleep` prior to this instruction if calling from room initialization.
 
 **Example:**
 ```c
