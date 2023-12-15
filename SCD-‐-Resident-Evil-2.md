@@ -119,6 +119,28 @@ You can pass a procedure name to fork, or an inline anonymous procedure block as
 ### 0x05: evt_kill(u8 evt_id)
 Used to terminate a running event created using `evt_exec`.
 
+**Example:**
+```c
+proc main
+{
+    evt_exec(9, I_GOSUB, shake_head);
+    sleep(10, 300);
+    evt_kill(9);
+}
+
+proc shake_head
+{
+    repeat {
+        work_set(WK_PLAYER, 0);
+        plc_neck(2, 0, -512, 0, 67, 67);
+        sleep(10, 60);
+        plc_neck(2, 0, 512, 0, 67, 67);
+        sleep(10, 60);
+    }
+}
+```
+A new event (id 9) is created that repeated moves the player's head forever. But after 300 frames (10 seconds), the event is terminated using `evt_kill`.
+
 ### 0x3F: plc_motion(u8 group, u8 animation, u8 flags)
 
 * `group` - The animation group.
@@ -173,28 +195,6 @@ kage_set(3, ID_EM_0, 16, 191, 191, 1500, 1500, 0, 0);
 Add a 1500x1500 red-ish shadow under the centre of Annette (ID_EM_0).
 
 **Note:** `kage_set` must not be called on the first frame, doing this will result in a crash. Ensure you have a `evt_next` or `sleep` prior to this instruction if calling from room initialization.
-
-**Example:**
-```c
-proc main
-{
-    evt_exec(9, I_GOSUB, shake_head);
-    sleep(10, 300);
-    evt_kill(9);
-}
-
-proc shake_head
-{
-    repeat {
-        work_set(WK_PLAYER, 0);
-        plc_neck(2, 0, -512, 0, 67, 67);
-        sleep(10, 60);
-        plc_neck(2, 0, 512, 0, 67, 67);
-        sleep(10, 60);
-    }
-}
-```
-A new event (id 9) is created that repeated moves the player's head forever. But after 300 frames (10 seconds), the event is terminated using `evt_kill`.
 
 ### 0x83: heal()
 Heals the player to full health.
