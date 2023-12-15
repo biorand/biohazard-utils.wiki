@@ -136,9 +136,22 @@ Used to terminate a running event created using `evt_exec`.
 **Example:**
 ```c
 work_set(WK_PLAYER, 0);
-plc_motion(1, 6, MOTION_ONCE);
+plc_motion(1, 6, 0);
 ```
 Causes the player model to play the crouching animation once (animation 6 from the first EDD of the PLD file).
+
+### 0x5B: plc_cnt(u8 frames)
+Skips the specified number of frames in the currently playing animation started with `plc_motion`.
+
+* `frames` - The number of frames to skip.
+
+**Example:**
+```c
+work_set(WK_PLAYER, 0);
+plc_motion(1, 2, 0);
+plc_cnt(94);
+```
+Causes the player model to play the dying animation once starting from frame 94. The game will morph the player's model gradually from the current pose to frame 94 of the dying animation and then play the rest of the animation to the end.
 
 ### 0x60: kage_set(3, u8 em_id, u8 red, u8 green, u8 blue, s16 x_size, s16 z_size, s16 x_offset, s16 z_offset)
 Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dying/dead Annette in ROOM6141.RDT).
