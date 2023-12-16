@@ -175,6 +175,73 @@ plc_cnt(94);
 ```
 Causes the player model to play the dying animation once starting from frame 94. The game will morph the player's model gradually from the current pose to frame 94 of the dying animation and then play the rest of the animation to the end.
 
+### 0x51: sce_bgm_control(u8 channel, u8 operand1, u8 operand2, u8 left, u8 right)
+
+Plays, stops, or adjusts the volume and panning of background music, or ambient sound effects.
+The game internally stores the loaded music in a channel which means that when switching rooms, if the room contains the same BGM track for the channel, it will continue playing and not restart from the beginning. This prevents the music repeatedly restarting when a whole area contains the same BGM.
+
+* `channel` - The BGM channel to change.
+  * 0x00: `BGM_CHANNEL_MAIN` - Usually used for main background music.
+  * 0x01: `BGM_CHANNEL_SUB0` - Usually used for event / cutscene background music.
+  * 0x02: `BGM_CHANNEL_SUB1` - Usually used for ambient sound effects.
+* `operand1` - The primary operation to perform for the channel.
+  * 0x00: `BGM_OP_NOP` - Performs no operation.
+  * 0x01: `BGM_OP_START` - Starts playing the channel.
+  * 0x02: `BGM_OP_STOP` - Stops playing the channel.
+  * 0x03: `BGM_OP_RESTART` - Seems to behave the same as `BGM_OP_START`. I can't find a way of actually restarting a track.
+  * 0x04: `BGM_OP_PAUSE` - Seems to behave the same as `BGM_OP_STOP`.
+  * 0x05: `BGM_OP_FADEOUT` - Like `BGM_OP_STOP` but fades out the BGM gradually.
+* `operand2` - A secondary operation to perform.
+  * 0x00: `BGM_TYPE_MAIN_VOL` - Controls the volume of the main track.
+  * 0x01: `BGM_TYPE_PROG0_VOL` - Controls the volume of the secondary track 0.
+  * 0x02: `BGM_TYPE_PROG1_VOL` - Controls the volume of the secondary track 1.
+  * 0x03: `BGM_TYPE_PROG2_VOL` - Controls the volume of the secondary track 2.
+* `left` - The left speaker volume. Tends to be between 0 and 120. 64 is normal volume.
+* `right` - The right speaker volume. Tends to be between 0 and 120. 64 is normal volume.
+
+**Example 1:**
+```c
+proc main
+{
+    if (ck(FG_COMMON, 12, 0)) {
+        sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_START, 0, 0, 0)
+        sce_bgm_control(BGM_CHANNEL_SUB0, BGM_OP_STOP, 0, 0, 0)
+    } else {
+        sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_STOP, 0, 0, 0)
+        sce_bgm_control(BGM_CHANNEL_SUB0, BGM_OP_START, 0, 0, 0)
+    }
+}
+```
+Plays the main BGM if flag 12 is not set, otherwise plays the secondary BGM.
+
+**Example 2:**
+```c
+proc bgm_loop
+{
+    repeat {
+        switch (V_CUT) {
+        case 0:
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG0_VOL, 1, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG1_VOL, 61, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG2_VOL, 51, 65);
+            break;
+        case 1:
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG0_VOL, 1, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG1_VOL, 61, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG2_VOL, 51, 65);
+            break;
+        case 2:
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG0_VOL, 1, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG1_VOL, 61, 65);
+            sce_bgm_control(BGM_CHANNEL_MAIN, BGM_OP_NOP, BGM_TYPE_PROG2_VOL, 51, 65);
+            break;
+        }
+        evt_next();
+    }
+}
+```
+Runs a continuous loop to adjust the ambient background music volume and panning depending on the camera angle.
+
 ### 0x60: kage_set(3, u8 em_id, u8 red, u8 green, u8 blue, s16 x_size, s16 z_size, s16 x_offset, s16 z_offset)
 Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dying/dead Annette in ROOM6141.RDT).
 
