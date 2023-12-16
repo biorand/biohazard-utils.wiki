@@ -242,6 +242,45 @@ proc bgm_loop
 ```
 Runs a continuous loop to adjust the ambient background music volume and panning depending on the camera angle.
 
+### 0x57: sce_bgmtbl_set(u8 padding, u8 room, u8 stage, u16 id, u16 padding)
+
+Sets the primary and secondary background music tracks for a given room. The game internally keeps a table of every room and the background music that should be loaded for it. This table is initialised when starting a new game using `INIT_TBL.DAT`. This instruction can update that table. Unfortunately this cannot update the BGM in realtime, thus if you update the table for the current room the player is in, it will not take effect until the player reloads the room.
+
+Mods can either update `INIT_TBL.DAT` to initialise each room's BGM, or update all the required table entries in the very first room of the game.
+
+* `room` - The room number, e.g. 0x01 for Kendo's shop.
+* `stage` - The stage number, e.g. 0x00 for city / 2F RPD.
+* `id` - The file ID for the main channel and the secondary channel. 0xFF means no BGM / silent.
+
+**Example:**
+```c
+sce_bgmtbl_set(0, 0x01, 0x00, 0x3302, 0);
+```
+This sets ROOM1010 (Kendo's shop) to use 0x02: `MAIN02.SAP` (Library) for the main channel, and 0x33: `SUB42.SAP` (Brad) for the secondary channel.
+Most of the BGM IDs correspond to the .sap filenames, but some like 0x33 do not.
+
+The following macro may be useful:
+```c
+#define SET_BGM(room, bgm, mus)     sce_bgmtbl_set(0, room & 0xFF, (room >> 8) & 0xFF, bgm | mus, 0)
+```
+Which can be used as follows:
+```c
+#define BGM_LIBRARY         0x0002
+#define BGM_BASEMENT        0x0003
+#define BGM_RPD_HALL        0x0005
+#define BGM_NONE            0x00FF
+
+#define MUS_ZOMBIE_ATTACK   0x0000
+#define MUS_HAUNT           0x3300
+#define MUS_NONE            0xFF00
+
+proc main
+{
+    // Set room 200 (main hall) to library BGM, no secondary BGM
+    SET_BGM(0x200, BGM_LIBRARY, MUS_NONE);
+}
+```
+
 ### 0x60: kage_set(3, u8 em_id, u8 red, u8 green, u8 blue, s16 x_size, s16 z_size, s16 x_offset, s16 z_offset)
 Adds a coloured shadow under the enemy/npc, usually used to show blood (e.g. dying/dead Annette in ROOM6141.RDT).
 
