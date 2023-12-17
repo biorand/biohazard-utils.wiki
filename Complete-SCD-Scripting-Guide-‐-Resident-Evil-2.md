@@ -1,5 +1,38 @@
 # SCD - Resident Evil 2
 
+In Resident Evil 1-3, each room is stored a file (.RDT). One of the sections of the file is known as the .SCD which is a game script that will run while in the room. The script will setup all the doors, enemies, items, events and cutscenes that happen within that room.
+
+## Tables
+Each room has several tables corresponding to different things within the room. Area of interests (AOTs), and enemies can be set up freely in the SCD. Messages must be setup up in the MSG section of the RDT, and object models in the object/texture section of the RDT. The SCD compiler allows you to edit these via preprocessor directives.
+
+These tables are a fixed size, thus you can only have a limited number of each kind.
+
+| Table                  | Instructions                             |
+|------------------------|------------------------------------------|
+| AOT (area of interest) | `aot_set`, `aot_reset`, `aot_set_4p`, `door_aot_se`, `door_aot_set_4p`, `item_aot_set`, `item_aot_set_4p`, `aot_on` |
+| EM (enemy / npc)       | `sce_em_set`                             |
+| MSG (message)          | `message_on`                             |
+| OM (object)            | `obj_model_set`                          |
+
+Many instructions can be used to change the properties or behaviour of AOTs, EMs, or OMs. But rather than passing the table type and ID to each instruction, `work_set` is called which changes the current entity. Then any instruction following that will affect only the entity that was passed to `work_set`. For example:
+```c
+work_set(WK_ENEMY, ID_EM_1);
+pos_set(0, -21000, 0, -25000);
+dir_set(0, 0, 1024, 0);
+member_copy(V_TEMP, M_TYPE);
+calc(0, OP_AND, V_TEMP, 0x7FFF);
+member_set2(M_TYPE, V_TEMP);
+```
+A common pattern for enemies that walk into a room is to initialise the enemy in a frozen state out of bounds (-32000, -10000, -32000) where you can't see it. Then when the event for it walking in is triggered, this code snippet will set the current entity to work on, to the second enemy slot (EM 1), and then move the enemy to a certain position and orientation. It also unfreezes the enemy which is done by switching off a flag using a bit mask in the type member of the enemy.
+
+### AOTs (area of interest)
+Area of interests are invisible rectangular areas within the room. The areas can be triggered by either the player entering the area, or the player using the action button within the area or facing the area. The trigger is controlled by a set of flags. The effect can either be a door/room change, an item pick up, a message, or running a subroutine. It is also used to mark areas where a key item can be used.
+
+### EM (enemies / npcs)
+Enemies can be an enemy, NPC or partner. Partners use ID 255, and is reserved for Ada and Sherry usually resulting in their specific partner AI behaviour.
+
+### OM (objects)
+Objects can be any 3D model that appears in the room. Some can be movable items such as statues or boxes, or the model of an item to pickup.
 
 ## Instructions
 
@@ -140,6 +173,26 @@ proc shake_head
 }
 ```
 A new event (id 9) is created that repeated moves the player's head forever. But after 300 frames (10 seconds), the event is terminated using `evt_kill`.
+
+### 0x2E: work_set(u8 kind, u8 id)
+
+* `kind` - The entity kind.
+  * 0x00: `WK_NONE` - Presumably clears the current entity. Can't see any reason to use this.
+  * 0x01: `WK_PLAYER` - The player model.
+  * 0x02: `WK_SPLAYER` - The partner model set using `sce_em_set` and ID 255 (Ada / Sherry).
+  * 0x03: `WK_ENEMY` - An enemy set using `sce_em_set` (do not use for the partner EM 255)
+  * 0x04: `WK_OBJECT` - An object set using `obj_model_set`.
+  * 0x05: `WK_DOOR` - A door set using `door_aot_se`, or `door_aot_set_4p`.
+  * 0x06: `WK_ALL` - Not sure what this for.
+* `id` - The slot index if applicable.
+
+**Example:**
+```c
+work_set(WK_PLAYER, 0);
+pos_set(0, -21000, 0, -25000);
+dir_set(0, 0, 1024, 0);
+```
+Sets the current entity to work on to the player model, then sets the position and direction of it.
 
 ### 0x3F: plc_motion(u8 group, u8 animation, u8 flags)
 
