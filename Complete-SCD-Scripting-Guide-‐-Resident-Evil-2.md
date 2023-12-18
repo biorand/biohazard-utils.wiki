@@ -215,6 +215,99 @@ plc_motion(1, 6, 0);
 ```
 Causes the player model to play the crouching animation once (animation 6 from the first EDD of the PLD file).
 
+### 0x44: sce_em_set(u8 padding, u8 id, u8 type, u8 pose, u8 behaviour, u8 floor, u8 sound, u8 texture, u8 globalId, s16 x, s16 y, s16 z, s16 d, u16 animation, u16 padding)
+
+Initialises an enemy or NPC in the room. For the most part, this instruction alone is enough for an enemy, but any special behaviour or event requires further instructions that act on the enemy ID. This must be called on the first frame when loading the room, so do not use after any `evt_next`, `sleep` instructions or in a subroutine called from an AOT or `evt_exec`. It is good practice to initialise all your NPCs first, then enemies at the start of your script to avoid potential issues. You can have different `sce_em_set` for the same ID, but make sure they only run independently on a room load and not both together.
+
+* `id` - The EM slot ID. Each enemy / npc must have a unique ID in the room. 255 should be used for the partner.
+* `type` - The enemy type.
+
+| Enemies                           | NPCs                                     |
+|-----------------------------------|------------------------------------------|
+| 0x10: `ENEMY_ZOMBIE_COP`          | 0x40: `ENEMY_CHIEF_IRONS_1`              |
+| 0x11: `ENEMY_ZOMBIE_BRAD`         | 0x41: `ENEMY_ADA_WONG_1`                 |
+| 0x12: `ENEMY_ZOMBIE_GUY_1`        | 0x42: `ENEMY_CHIEF_IRONS_2`              |
+| 0x13: `ENEMY_ZOMBIE_GIRL`         | 0x43: `ENEMY_ADA_WONG_2`                 |
+| 0x14: `ENEMY_ZOMBIE_TEST_SUBJECT` | 0x44: `ENEMY_BEN_BERTOLUCCI_1`           |
+| 0x15: `ENEMY_ZOMBIE_SCIENTIST`    | 0x45: `ENEMY_SHERRY_PENDANT`             |
+| 0x16: `ENEMY_ZOMBIE_NAKED`        | 0x46: `ENEMY_BEN_BERTOLUCCI_2`           |
+| 0x17: `ENEMY_ZOMBIE_GUY_2`        | 0x47: `ENEMY_ANNETTE_BIRKIN_1`           |
+| 0x1E: `ENEMY_ZOMBIE_GUY_3`        | 0x48: `ENEMY_ROBERT_KENDO`               |
+| 0x1F: `ENEMY_ZOMBIE_RANDOM`       | 0x49: `ENEMY_ANNETTE_BIRKIN_2`           |
+| 0x20: `ENEMY_ZOMBIE_DOG`          | 0x4A: `ENEMY_MARVIN_BRANAGH`             |
+| 0x21: `ENEMY_CROW`                | 0x4B: `ENEMY_MAYORS_DAUGHTER`            |
+| 0x22: `ENEMY_LICKER_RED`          | 0x4F: `ENEMY_SHERRY_JACKET`              |
+| 0x23: `ENEMY_ALLIGATOR`           | 0x50: `ENEMY_LEON_KENNEDY_RPD`           |
+| 0x24: `ENEMY_LICKER_GREY`         | 0x51: `ENEMY_CLAIRE_REDFIELD`            |
+| 0x25: `ENEMY_SPIDER`              | 0x54: `ENEMY_LEON_KENNEDY_BANDAGED`      |
+| 0x26: `ENEMY_BABY_SPIDER`         | 0x55: `ENEMY_CLAIRE_REDFIELD_NO_JACKET`  |
+| 0x27: `ENEMY_G_EMBRYO`            | 0x58: `ENEMY_LEON_KENNEDY_CAP_TANK_TOP`  |
+| 0x28: `ENEMY_G_ADULT`             | 0x59: `ENEMY_CLAIRE_REDFIELD_COW_GIRL`   |
+| 0x29: `ENEMY_COCKROACH`           | 0x5A: `ENEMY_LEON_KENNEDY_BLACK_LEATHER` |
+| 0x2A: `ENEMY_TYRANT_1`            |                                          |
+| 0x2B: `ENEMY_TYRANT_2`            |                                          |
+| 0x2D: `ENEMY_ZOMBIE_ARMS`         |                                          |
+| 0x2E: `ENEMY_IVY`                 |                                          |
+| 0x2F: `ENEMY_VINES`               |                                          |
+| 0x30: `ENEMY_BIRKIN_1`            |                                          |
+| 0x31: `ENEMY_BIRKIN_2`            |                                          |
+| 0x32: `ENEMY_BIRKIN_3`            |                                          |
+| 0x33: `ENEMY_BIRKIN_4`            |                                          |
+| 0x34: `ENEMY_BIRKIN_5`            |                                          |
+| 0x39: `ENEMY_IVY_PURPLE`          |                                          |
+| 0x3A: `ENEMY_GIANT_MOTH`          |                                          |
+| 0x3B: `ENEMY_MAGGOTS`             |                                          |
+
+* `pose` - Known as the enemy pose, but is often the initial state of the enemy. Each enemy has different poses.
+  * 0x00: `POSE_ZOMBIE_WAIT`
+  * 0x01: `POSE_ZOMBIE_LYING`
+  * 0x02: `POSE_ZOMBIE_WAKE_UP`
+  * 0x03: `POSE_ZOMBIE_CRAWL`
+  * 0x04: `POSE_ZOMBIE_GET_UP`
+  * 0x05: `POSE_ZOMBIE_DEAD_UP`
+  * 0x06: `POSE_ZOMBIE_FOLLOW`
+  * 0x07: `POSE_ZOMBIE_DEAD`
+  * 0x08: `POSE_ZOMBIE_EATING`
+  * 0x40: `POSE_ZOMBIE_40`
+
+  ----
+
+  * 0x00: `POSE_DOG_IDLE`
+  * 0x02: `POSE_DOG_HOSTILE`
+  * 0x05: `POSE_DOG_EATING`
+
+* `behaviour` - Common flags that controls the enemy AI. Use bitwise-or to combine them.
+  * 0x01: `AI_01` -
+  * 0x02: `AI_02` -
+  * 0x04: `AI_04` -
+  * 0x08: `AI_08` -
+  * 0x10: `AI_10` -
+  * 0x20: `AI_20` -
+  * 0x40: `AI_40` - For some enemies, this flag will ignore the player until hurt. Useful for e.g. zombies that are eating a dead body.
+  * 0x80: `AI_INACTIVE` - The enemy will be frozen. Use this for sleeping zombies or enemies not yet in the room.
+* `floor` - The initial floor the enemy is on. This is usually `Y / -1800`.
+* `sound` - The sound ID. Each enemy has a specific sound ID, but in rooms where multiple types of enemies exist, special sound IDs are required which contain all the required sounds. Only one enemy sound file can be loaded for a room. Using multiple IDs that require different files will result in silent enemies.
+* `globalId` - Each enemy in the game requires a unique global ID which is used to track which enemies you have killed or not. Sharing an ID would mean that killing one would prevent all others with the same global ID from spawning. 255 is a special ID that means that an enemy will always respawn. This means you can have 254 unique enemies, however the game uses a different group of flags for stages 1-4 and 5-7 which therefore gives you 508 across the whole game. If you require more, then you will need to selectively reset the enemy IDs after an event or point-of-no-return. Whether an enemy is killed or not can be checked with `ck(FG_ENEMY, globalId, 1)` (stage 1-4) or `ck(FG_ENEMY_2, globalId, 1)` (stage 5-7). You can reset the killed status using `set(FG_ENEMY, globalId, 0)`.
+* `texture` - Usually 0, but some zombies can have this set to change their body texture for zombies that have multiple body textures in their file.
+* `x` - Initial position in the room on the X-axis. -32000 is usually used for out of bounds (not yet spawned in room).
+* `y` - Initial position in the room on the Y-axis. -10000 is usually used for out of bounds (not yet spawned in room).
+* `z` - Initial position in the room on the Z-axis. -32000 is usually used for out of bounds (not yet spawned in room).
+* `d` - Initial orientation of the enemy between 0 to 4096, or -2048 to +2048. 1024 is 90 degrees.
+* `animation` - Unsure what this is for, leave at 0.
+
+**Examples:**
+```c
+if (ck(FG_COMMON, 20, 0)) {
+    sce_em_set(0, ID_EM_0, ENEMY_ZOMBIE_GUY1, 0, AI_DEFAULT, 0, SBK_5, 0, 66, -26174, 0, -178, 1208, 0, 0);
+    sce_em_set(0, ID_EM_1, ENEMY_ZOMBIE_GIRL, 0, AI_DEFAULT, 0, SBK_10, 0, 67, -23477, 0, 2299, 920, 0, 0);
+} else {
+    sce_em_set(0, ID_EM_0, ENEMY_ZOMBIE_DOG, 0, AI_DEFAULT, 0, SBK_12, 0, 135, -17564, 0, -11339, 3053, 0, 0);
+    sce_em_set(0, ID_EM_1, ENEMY_ZOMBIE_DOG, 0, AI_DEFAULT, 0, SBK_12, 0, 136, -23651, 0, -23105, 2421, 0, 0);
+    sce_em_set(0, ID_EM_2, ENEMY_ZOMBIE_DOG, 0, AI_DEFAULT, 0, SBK_12, 0, 138, -22376, 0, -25015, 3381, 0, 0);
+}
+```
+This example spawns two zombies, unless flag 20 is set, in which case three dogs spawn instead. Notice how the same enemy IDs, and incompatible sound IDs can be used because the instructions are mutually exclusive.
+
 ### 0x5B: plc_cnt(u8 frames)
 Skips the specified number of frames in the currently playing animation started with `plc_motion`.
 
