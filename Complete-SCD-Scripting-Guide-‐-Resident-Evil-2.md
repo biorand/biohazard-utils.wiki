@@ -34,6 +34,32 @@ Enemies can be an enemy, NPC or partner. Partners use ID 255, and is reserved fo
 ### OM (objects)
 Objects can be any 3D model that appears in the room. Some can be movable items such as statues or boxes, or the model of an item to pickup.
 
+## Messages
+### Question types
+* 0x00 - YES / NO
+* 0x01 - LEFT / RIGHT / NO
+* 0x02 - 1 / 2 / 3 / 4 / 5 / 6
+* 0x03 - UP / DOWN
+* 0x04 - LEFT / RIGHT / CANCEL
+* 0x05 - YES / NO / ORIGINAL
+* 0x06 - MG / SIDEPACK
+
+To get the user's answer, you can assume the following flags as the bits that make up the answer index.
+* `ck(FG_MESSAGE, 29, 1)` (4)
+* `ck(FG_MESSAGE, 30, 1)` (2)
+* `ck(FG_MESSAGE, 31, 1)` (1)
+
+For example to check if 3 was chosen, you would do:
+```c
+if (ck(FG_MESSAGE, 29, 0)
+    ck(FG_MESSAGE, 30, 1)
+    ck(FG_MESSAGE, 31, 1))
+{
+    // 3 was chosen
+}
+```
+because 3 is made up of 1 + 2, so you check 1 and 2 are set, and that 4 is not set.
+
 ## Instructions
 
 ### 0x00: nop
