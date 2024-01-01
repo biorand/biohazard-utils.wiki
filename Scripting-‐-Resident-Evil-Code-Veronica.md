@@ -2,7 +2,11 @@
 
 ## Instructions
 
-### 0x08: item_pickup(u8 unknown, u16 type)
+### 0x05: inventory(u8 unknown, u16 unknown2, u16 unknown3)
+* `05 0A 1B 00 00 00` - Begin inventory for pickup
+* `05 0A 17 00 0B 01` - End inventory for pickup
+
+### 0x08: set_item_pickup(u8 unknown, u16 type)
 Gives player an item of the given type. Unknown is usually 0x08.
 
 ### 0x0E: item_set_global_flag(u8 item_id, u16 flag, u16 unknown)
