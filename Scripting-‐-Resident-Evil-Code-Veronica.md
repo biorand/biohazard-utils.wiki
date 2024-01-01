@@ -2,6 +2,9 @@
 
 ## Instructions
 
+### 0x08: item_pickup(u8 unknown, u16 type)
+Gives player an item of the given type. Unknown is usually 0x08.
+
 ### 0x0E: item_set_global_flag(u8 item_id, u16 flag, u16 unknown)
 Sets the global flag for an item that states whether it has been picked up or not. If an item has no global flag set for it, you will be able to pick up the item unlimited times.
 
