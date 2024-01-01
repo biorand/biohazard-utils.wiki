@@ -19,6 +19,12 @@ E.g.
     0172: 02 0C
 ```
 
+### 0x03: endif(u8)
+Usually at the end of an IF statement.
+
+### 0x04: condition(u8, u16, u16)
+Condition that comes after an IF statement.
+
 ### 0x05: inventory(u8 unknown, u16 unknown2, u16 unknown3)
 * `05 0A 1B 00 00 00` - Begin inventory for pickup
 * `05 0A 17 00 0B 01` - End inventory for pickup
