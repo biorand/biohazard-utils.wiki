@@ -1,6 +1,8 @@
 # Scripting - Resident Evil Code Veronica
 
 ## Instructions
+### 0x00: end(u8)
+Exits the current routine.
 
 ### 0x01: if(u8 endif_offset)
 Begins an IF statement. `endif_offset` should be the offset of the next instruction to execute if the following conditions fail subtracted by the next instruction's offset.
