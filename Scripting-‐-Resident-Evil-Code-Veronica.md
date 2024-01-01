@@ -2,6 +2,23 @@
 
 ## Instructions
 
+### 0x01: if(u8 endif_offset)
+Begins an IF statement. `endif_offset` should be the offset of the next instruction to execute if the following conditions fail subtracted by the next instruction's offset.
+
+E.g.
+```
+    0158: 01 18 (if)
+    015A: 04 0A 17 00 0B 00 (condition)
+
+    0160: 05 0A 1B 00 00 00
+    0166: 08 08 0C 00
+    016A: 05 0A 17 00 0B 01
+
+    0170: 03 00 (endif)
+
+    0172: 02 0C
+```
+
 ### 0x05: inventory(u8 unknown, u16 unknown2, u16 unknown3)
 * `05 0A 1B 00 00 00` - Begin inventory for pickup
 * `05 0A 17 00 0B 01` - End inventory for pickup
