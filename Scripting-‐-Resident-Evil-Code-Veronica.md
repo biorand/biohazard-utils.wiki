@@ -24,7 +24,7 @@ E.g.
 ### 0x03: endif(u8)
 Usually at the end of an IF statement.
 
-### 0x04: condition(u8 group, u16 index, u8 unknown2, u8 value)
+### 0x04: ck(u8 group, u16 index, u8 unknown2, u8 value)
 Condition that comes after an IF statement.
 
 ### 0x05: set(u8 group, u16 index, u8 unknown2, u8 value)
