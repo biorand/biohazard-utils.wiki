@@ -90,3 +90,8 @@ Play BGM, select song 00-78
 **kind:**
 * 0x01: 5 minutes until detonation (really cool what happens if you wait till count finishes!)
 * 0x02: 5 minutes until detonation + countdown voice last 10 seconds (really cool what happens if you wait till count finishes!)
+
+## Flags
+### Flag groups
+* 03 - Enemy
+* 04 - Item
